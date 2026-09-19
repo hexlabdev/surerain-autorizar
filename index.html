@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<!-- La CSP va por meta porque GitHub Pages no deja poner headers. Nada de
+     afuera: ni scripts, ni estilos, ni imagenes; solo se habla con Auth de
+     Supabase y con la funcion del conector. frame-ancestors no se puede
+     poner por meta: el anti-marco lo hace app.js. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://aajkssljvdcivbldrbhe.supabase.co; form-action 'none'; base-uri 'none'">
+<title>Sure Rain — autorizar</title>
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<!-- Oculto hasta que app.js confirme que la pagina NO esta metida en un marco
+     de otro sitio. Sin JavaScript no se ve nada, y es a proposito. -->
+<main id="todo">
+  <h1>Sure Rain</h1>
+  <p class="sub">Conectar Claude con los datos de Sure Rain.</p>
+  <div id="aviso" class="aviso oculto"></div>
+  <!-- method="post" no es decorativo: si el script no corre, un form sin
+       method hace GET y la contraseña queda escrita en la direccion. -->
+  <form id="login" method="post">
+    <label for="email">Tu email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="pass">Tu contrase&ntilde;a</label>
+    <input id="pass" type="password" autocomplete="current-password" required>
+    <div class="fila"><button class="si" type="submit">Entrar</button></div>
+  </form>
+  <div id="permiso" class="oculto">
+    <div class="caja">
+      <div><strong id="quien"></strong> quiere leer los datos de Sure Rain en tu nombre.</div>
+      <div id="alcance" class="chico"></div>
+    </div>
+    <div class="fila">
+      <button class="si" id="si" type="button">Autorizar</button>
+      <button id="no" type="button">Rechazar</button>
+    </div>
+  </div>
+</main>
+<script src="app.js"></script>
+</body></html>
