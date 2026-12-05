@@ -2,14 +2,13 @@
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'sha256-udGd8ljGORcB7dI1PgQDvGjaP0wtB2PVnUhn1y5s1a4='; style-src 'unsafe-inline'; connect-src https://qrcqmbdzbwarpyqbmakq.supabase.co/auth/v1/otp; form-action https://qrcqmbdzbwarpyqbmakq.supabase.co/functions/v1/warehouse-mcp/decision https://claude.ai">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'sha256-ebErEL+YVWeNirf4Jdj+c61x2drFVkD96lhLvLTYwSg='; style-src 'unsafe-inline'; form-action 'self' https://qrcqmbdzbwarpyqbmakq.supabase.co/functions/v1/warehouse-mcp/confirmar https://qrcqmbdzbwarpyqbmakq.supabase.co/functions/v1/warehouse-mcp/decision https://claude.ai">
 <title>Sure Rain · Acceso al warehouse</title><style>
-:root{font:18px/1.55 'Segoe UI',sans-serif;color:#193630;background:#f4f7f5}main{max-width:31rem;margin:12vh auto;padding:2rem;background:white;border:1px solid #c9d7d0;border-radius:.7rem}h1{font-size:1.6rem;line-height:1.2}label{display:block}input[type=email]{width:95%;padding:.5rem;font:inherit;margin:.4rem 0 1rem}button,a{display:inline-block;background:#175645;color:white;border:0;padding:.65rem 1rem;border-radius:.3rem;font:inherit;cursor:pointer}button[value=deny]{background:#485b54}button:disabled{opacity:.65}[hidden]{display:none}
+:root{font:18px/1.55 'Segoe UI',sans-serif;color:#193630;background:#f4f7f5}main{max-width:31rem;margin:12vh auto;padding:2rem;background:white;border:1px solid #c9d7d0;border-radius:.7rem}h1{font-size:1.6rem;line-height:1.2}label{display:block}input[type=password]{width:95%;padding:.5rem;font:inherit;margin:.4rem 0 1rem}button,a{display:inline-block;background:#175645;color:white;border:0;padding:.65rem 1rem;border-radius:.3rem;font:inherit;cursor:pointer}button[value=deny]{background:#485b54}button:disabled{opacity:.65}[hidden]{display:none}
 </style></head><body><main>
 <h1>Sure Rain · Acceso al warehouse</h1>
 <p id="estado" aria-live="polite">Para conectar tu cuenta, abrí Sure Rain · Warehouse desde Claude Teams.</p>
-<a hidden id="continuar" rel="noreferrer">Continuar</a>
-<form id="correo" hidden><label for="email">Correo corporativo</label><input id="email" type="email" autocomplete="email" required><button id="enviar">Enviarme el enlace</button></form>
+<form id="clave" method="post" hidden><input type="hidden" name="nonce" id="login-nonce"><label for="password">Contraseña del conector</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required><button>Entrar</button></form>
 <form id="decision" method="post" hidden><input type="hidden" name="nonce" id="nonce"><button name="action" value="approve">Autorizar</button> <button name="action" value="deny">Rechazar</button></form>
 </main><script>const page = new URL(location.href);
 const edge = "https://qrcqmbdzbwarpyqbmakq.supabase.co/functions/v1/warehouse-mcp";
@@ -18,28 +17,14 @@ const byId = id => document.getElementById(id);
 const status = message => { byId("estado").textContent = message; };
 const validAuthorizationId = /^[A-Za-z0-9_-]{32}$/;
 if (!page.hash && page.searchParams.size === 1 && validAuthorizationId.test(page.searchParams.get("authorization_id") || "")) {
-  const link = byId("continuar");
-  link.href = edge + "/autorizar?" + page.searchParams;
-  link.hidden = false;
-  status("Vas a vincular tu cuenta de Claude Teams con Sure Rain.");
-} else if (!page.search && fragment.get("paso") === "correo" && /^[\w-]{43}$/.test(fragment.get("desafio") || "")) {
-  const challenge = fragment.get("desafio");
+  location.replace(edge + "/autorizar?" + page.searchParams);
+} else if (!page.search && fragment.get("paso") === "clave" && /^[\w-]{32}$/.test(fragment.get("nonce") || "")) {
   history.replaceState(null, "", location.pathname);
-  const form = byId("correo"); form.hidden = false;
-  status("Supabase te enviará un enlace al correo de tu cuenta corporativa.");
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    const button = byId("enviar"); button.disabled = true;
-    try {
-      const response = await fetch("https://qrcqmbdzbwarpyqbmakq.supabase.co/auth/v1/otp?redirect_to=" + encodeURIComponent(edge + "/confirmar"), {
-        method:"POST", credentials:"omit", redirect:"error",
-        headers:{"Content-Type":"application/json",apikey:"sb_publishable_t-NhzMlNLF7VEO8eUOx_Eg_0Aj7VVjf"},
-        body:JSON.stringify({email:byId("email").value.trim(),create_user:false,code_challenge:challenge,code_challenge_method:"s256"})
-      });
-      if (!response.ok) {status(response.status===429?"Supabase pidió esperar antes de otro envío.":"Supabase no aceptó el envío. Revisá el correo y volvé a intentar.");button.disabled=false;return;}
-      form.hidden=true; status("Abrí el enlace que te envíe Supabase en este mismo navegador. Podés cerrar esta pestaña al finalizar.");
-    } catch { status("No se pudo contactar con Supabase."); button.disabled=false; }
-  });
+  const form = byId("clave");
+  form.action = edge + "/confirmar";
+  byId("login-nonce").value = fragment.get("nonce");
+  form.hidden = false;
+  status(fragment.get("error") === "acceso" ? "No se pudo iniciar sesión. Revisá la contraseña o volvé a intentarlo más tarde." : "Ingresá tu contraseña de Sure Rain · Warehouse.");
 } else if (!page.search && fragment.get("paso") === "consentir" && /^[\w-]{32}$/.test(fragment.get("nonce") || "")) {
   history.replaceState(null, "", location.pathname);
   const form = byId("decision"); form.action=edge+"/decision";
