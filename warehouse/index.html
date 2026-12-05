@@ -2,7 +2,7 @@
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'sha256-yfm38VH78nULXTMwLBRpmQ5JDgzAoLPMiH9MtBE1kLk='; style-src 'unsafe-inline'; connect-src https://qrcqmbdzbwarpyqbmakq.supabase.co/auth/v1/otp; form-action https://qrcqmbdzbwarpyqbmakq.supabase.co/functions/v1/warehouse-mcp/decision https://claude.ai">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'sha256-udGd8ljGORcB7dI1PgQDvGjaP0wtB2PVnUhn1y5s1a4='; style-src 'unsafe-inline'; connect-src https://qrcqmbdzbwarpyqbmakq.supabase.co/auth/v1/otp; form-action https://qrcqmbdzbwarpyqbmakq.supabase.co/functions/v1/warehouse-mcp/decision https://claude.ai">
 <title>Sure Rain · Acceso al warehouse</title><style>
 :root{font:18px/1.55 'Segoe UI',sans-serif;color:#193630;background:#f4f7f5}main{max-width:31rem;margin:12vh auto;padding:2rem;background:white;border:1px solid #c9d7d0;border-radius:.7rem}h1{font-size:1.6rem;line-height:1.2}label{display:block}input[type=email]{width:95%;padding:.5rem;font:inherit;margin:.4rem 0 1rem}button,a{display:inline-block;background:#175645;color:white;border:0;padding:.65rem 1rem;border-radius:.3rem;font:inherit;cursor:pointer}button[value=deny]{background:#485b54}button:disabled{opacity:.65}[hidden]{display:none}
 </style></head><body><main>
@@ -16,8 +16,8 @@ const edge = "https://qrcqmbdzbwarpyqbmakq.supabase.co/functions/v1/warehouse-mc
 const fragment = new URLSearchParams(page.hash.slice(1));
 const byId = id => document.getElementById(id);
 const status = message => { byId("estado").textContent = message; };
-const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
-if (!page.hash && page.searchParams.size === 1 && uuid.test(page.searchParams.get("authorization_id") || "")) {
+const validAuthorizationId = /^[A-Za-z0-9_-]{32}$/;
+if (!page.hash && page.searchParams.size === 1 && validAuthorizationId.test(page.searchParams.get("authorization_id") || "")) {
   const link = byId("continuar");
   link.href = edge + "/autorizar?" + page.searchParams;
   link.hidden = false;
